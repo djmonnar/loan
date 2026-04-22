@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>긴급 1억 조달 — AI 3사 전략 비교</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c12;
+  --surface: #13161f;
+  --surface2: #1a1e2c;
+  --border: #252a3a;
+  --text: #e2e6f0;
+  --muted: #6b7491;
+  --serif: 'Noto Serif KR', serif;
+  --sans: 'Noto Sans KR', sans-serif;
+
+  /* AI brand colors */
+  --gemini: #4285f4;
+  --gemini-soft: rgba(66,133,244,0.12);
+  --gemini-border: rgba(66,133,244,0.3);
+  --gpt: #19c37d;
+  --gpt-soft: rgba(25,195,125,0.1);
+  --gpt-border: rgba(25,195,125,0.3);
+  --claude: #cc785c;
+  --claude-soft: rgba(204,120,92,0.1);
+  --claude-border: rgba(204,120,92,0.3);
+
+  --accent-gold: #e8b84b;
+  --danger: #e85b5b;
+  --success: #4ecb8d;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--text);
+  font-size:15px;
+  line-height:1.75;
+}
+
+/* ── HERO ── */
+.hero{
+  background: linear-gradient(160deg, #0d1020 0%, #131829 50%, #0a0c12 100%);
+  border-bottom:1px solid var(--border);
+  padding:52px 24px 44px;
+  position:relative;
+  overflow:hidden;
+  text-align:center;
+}
+.hero::before{
+  content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);
+  width:700px;height:300px;
+  background:radial-gradient(ellipse,rgba(232,184,75,0.07) 0%,transparent 70%);
+}
+.hero-badge{
+  display:inline-block;
+  background:rgba(232,91,91,0.12);
+  border:1px solid rgba(232,91,91,0.35);
+  color:#e85b5b;
+  font-size:11px;font-weight:700;letter-spacing:.12em;
+  padding:4px 14px;border-radius:20px;margin-bottom:22px;
+}
+.hero h1{
+  font-family:var(--serif);
+  font-size:clamp(24px,5vw,42px);
+  font-weight:700;color:#fff;line-height:1.25;
+  margin-bottom:14px;
+}
+.hero h1 em{color:var(--accent-gold);font-style:normal;}
+.hero p{color:var(--muted);font-size:14px;max-width:600px;margin:0 auto 28px;}
+
+/* situation chips */
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:8px;}
+.chip{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:20px;padding:5px 14px;font-size:12px;color:var(--muted);
+}
+.chip b{color:var(--text);}
+
+/* ── TABS ── */
+.tab-bar{
+  display:flex;
+  justify-content:center;
+  gap:0;
+  padding:32px 24px 0;
+  max-width:900px;margin:0 auto;
+}
+.tab-btn{
+  flex:1;max-width:280px;
+  padding:14px 10px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  color:var(--muted);
+  font-family:var(--sans);font-size:14px;font-weight:600;
+  cursor:pointer;
+  transition:all .22s ease;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  position:relative;
+}
+.tab-btn:first-child{border-radius:12px 0 0 0;}
+.tab-btn:last-child{border-radius:0 12px 0 0;}
+.tab-btn .ai-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--muted);transition:background .2s;
+}
+.tab-btn.active-gemini{
+  background:var(--gemini-soft);border-color:var(--gemini);
+  color:#fff;border-bottom-color:transparent;
+}
+.tab-btn.active-gemini .ai-dot{background:var(--gemini);}
+.tab-btn.active-gpt{
+  background:var(--gpt-soft);border-color:var(--gpt);
+  color:#fff;border-bottom-color:transparent;
+}
+.tab-btn.active-gpt .ai-dot{background:var(--gpt);}
+.tab-btn.active-claude{
+  background:var(--claude-soft);border-color:var(--claude);
+  color:#fff;border-bottom-color:transparent;
+}
+.tab-btn.active-claude .ai-dot{background:var(--claude);}
+
+/* ── PANELS ── */
+.panels{max-width:900px;margin:0 auto;padding:0 24px 80px;}
+.panel{
+  display:none;
+  border:1px solid var(--border);
+  border-radius:0 12px 12px 12px;
+  background:var(--surface);
+  padding:36px 32px;
+  animation:fadeIn .3s ease;
+}
+.panel.show{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* gemini panel top accent */
+.panel.gemini-panel{border-top-color:var(--gemini);}
+.panel.gpt-panel{border-top-color:var(--gpt);border-top-left-radius:12px;}
+.panel.claude-panel{border-top-color:var(--claude);}
+
+/* panel header */
+.panel-header{
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:30px;padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+.ai-logo{
+  width:44px;height:44px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.logo-gemini{background:var(--gemini-soft);border:1px solid var(--gemini-border);}
+.logo-gpt{background:var(--gpt-soft);border:1px solid var(--gpt-border);}
+.logo-claude{background:var(--claude-soft);border:1px solid var(--claude-border);}
+.ai-info h2{font-family:var(--serif);font-size:18px;color:#fff;margin-bottom:3px;}
+.ai-info p{font-size:12px;color:var(--muted);}
+
+/* ── SHARED COMPONENTS ── */
+.block{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;padding:20px 22px;margin-bottom:16px;
+}
+.block-title{
+  font-weight:700;font-size:14px;color:#fff;
+  margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.block p,.block li{font-size:13.5px;color:#9aa0b8;line-height:1.8;}
+.block ul{list-style:none;padding:0;}
+.block ul li{padding-left:18px;position:relative;margin-bottom:7px;}
+.block ul li::before{content:'→';color:var(--accent-gold);position:absolute;left:0;}
+
+.accent-bar{border-left:3px solid var(--accent-gold);}
+.danger-bar{
+  border-left:3px solid var(--danger);
+  background:rgba(232,91,91,0.06);
+  border-color:rgba(232,91,91,0.2) !important;
+  border-left-color:var(--danger) !important;
+}
+.success-bar{border-left:3px solid var(--success);}
+
+/* step cards */
+.step-row{display:flex;gap:14px;margin-bottom:14px;align-items:flex-start;}
+.step-num{
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;color:#000;
+}
+.step-num.gemini-num{background:var(--gemini);}
+.step-num.gpt-num{background:var(--gpt);}
+.step-num.claude-num{background:var(--claude);}
+.step-body h4{font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;}
+.step-body p{font-size:13px;color:#8a92aa;}
+
+/* tags */
+.tag{
+  display:inline-block;border-radius:20px;
+  font-size:11px;font-weight:700;letter-spacing:.05em;
+  padding:3px 10px;margin-bottom:8px;
+}
+.tag-green{background:rgba(78,203,141,.12);border:1px solid rgba(78,203,141,.25);color:var(--success);}
+.tag-gold{background:rgba(232,184,75,.12);border:1px solid rgba(232,184,75,.25);color:var(--accent-gold);}
+.tag-red{background:rgba(232,91,91,.12);border:1px solid rgba(232,91,91,.25);color:var(--danger);}
+.tag-blue{background:rgba(66,133,244,.12);border:1px solid rgba(66,133,244,.25);color:#70a5ff;}
+
+.section-label{
+  font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--muted);
+  text-transform:uppercase;margin:28px 0 12px;
+}
+
+/* priority grid */
+.prio-grid{display:grid;gap:12px;}
+.prio-card{
+  display:flex;gap:14px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;padding:18px;
+}
+.prio-num{
+  min-width:40px;height:40px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);
+  color:#fff;
+}
+.prio-content h4{font-size:14px;font-weight:700;color:#fff;margin-bottom:5px;}
+.prio-content p{font-size:13px;color:#8a92aa;line-height:1.7;}
+
+/* pills */
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.pill{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:20px;padding:5px 12px;font-size:12px;color:var(--muted);
+}
+
+/* timeline */
+.tl-row{display:flex;gap:16px;margin-bottom:14px;}
+.tl-time{
+  min-width:70px;padding:8px 10px;border-radius:10px;
+  text-align:center;font-size:12px;font-weight:700;
+  background:rgba(232,184,75,.1);border:1px solid rgba(232,184,75,.25);
+  color:var(--accent-gold);height:fit-content;
+}
+.tl-body{
+  flex:1;background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;padding:14px 16px;
+}
+.tl-body ul{list-style:none;padding:0;}
+.tl-body ul li{
+  font-size:13px;color:#8a92aa;
+  padding-left:16px;position:relative;margin-bottom:6px;
+}
+.tl-body ul li::before{content:'·';position:absolute;left:0;color:var(--accent-gold);}
+
+/* quote block */
+.quote-block{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:12px;padding:20px 22px;
+  font-size:13.5px;color:#a0a8c0;line-height:1.9;
+  font-style:italic;
+}
+.quote-block b{color:#fff;font-style:normal;}
+
+/* disclaimer */
+.disclaimer{
+  margin-top:32px;padding:16px 20px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;font-size:12px;color:var(--muted);line-height:1.7;
+}
+
+@media(max-width:600px){
+  .tab-btn{font-size:12px;padding:12px 6px;}
+  .panel{padding:24px 18px;}
+  .prio-card{flex-direction:column;}
+  .tl-row{flex-direction:column;}
+  .tab-bar{gap:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">⚠ 긴급 자금조달 · AI 3사 전략 비교</div>
+  <h1>전세보증금 반환 <em>1억 원</em> 조달<br>Gemini · ChatGPT · Claude 전략 비교</h1>
+  <p>같은 상황을 세 가지 AI에게 물어봤습니다. 각 AI의 진단과 실행 전략을 한 페이지에서 비교해보세요.</p>
+  <div class="chips">
+    <div class="chip">필요자금 <b>1억 원</b></div>
+    <div class="chip">기한 <b>약 2주</b></div>
+    <div class="chip">부산 재개발구역 <b>단독주택</b></div>
+    <div class="chip">공동명의 <b>50:50</b></div>
+    <div class="chip">기존 담보 <b>신협 8천만</b></div>
+    <div class="chip">형 신용 <b>9등급 (연체 해소)</b></div>
+    <div class="chip">압류·가압류 <b>전부 말소 완료</b></div>
+  </div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-btn active-gemini" onclick="switchTab('gemini',this)">
+    <span class="ai-dot"></span> ✦ Gemini
+  </button>
+  <button class="tab-btn" onclick="switchTab('gpt',this)">
+    <span class="ai-dot"></span> ⬡ ChatGPT
+  </button>
+  <button class="tab-btn" onclick="switchTab('claude',this)">
+    <span class="ai-dot"></span> ◈ Claude
+  </button>
+</div>
+
+<!-- PANELS -->
+<div class="panels">
+
+  <!-- ========== GEMINI ========== -->
+  <div class="panel gemini-panel show" id="panel-gemini">
+    <div class="panel-header">
+      <div class="ai-logo logo-gemini">✦</div>
+      <div class="ai-info">
+        <h2>Google Gemini의 전략</h2>
+        <p>핵심 강점 부각 + 신용대출 병행 + 단기 브릿지 구조</p>
+      </div>
+    </div>
+
+    <div class="block success-bar">
+      <div class="block-title">💡 Gemini가 본 핵심 강점</div>
+      <p>본인(형)의 과거 압류 이력이 있으나, 현재 <b style="color:#fff">국세 및 지방세가 완벽히 완납</b>되어 있습니다. 이는 2금융권 및 P2P 대출 심사 시 근저당권 후순위 밀림 리스크를 제거하는 <b style="color:#fff">가장 강력한 무기</b>입니다.</p>
+    </div>
+
+    <div class="section-label">단계별 실행 전략</div>
+
+    <div class="step-row">
+      <div class="step-num gemini-num">1</div>
+      <div class="step-body">
+        <h4>동생 단독 신용대출 최대한도 확보 (내일 오전)</h4>
+        <p>신용과 연봉(4~5천)에 문제 없는 동생이 주거래 은행 및 토스·카카오페이 등 대출 비교 앱을 통해 신용대출·마이너스통장 한도를 즉시 조회합니다. 4~5천만 원 확보 시 담보대출로 구해야 할 금액이 절반으로 줄어 전체 부담이 크게 낮아집니다.</p>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num gemini-num">2</div>
+      <div class="step-body">
+        <h4>2금융권 전문 론플래너(대출상담사) 컨택</h4>
+        <p>개인이 직접 지점을 방문할 시간이 없습니다. 여러 금융사 조건에 밝은 상담사에게 상황을 오픈합니다.</p>
+        <div class="block" style="margin-top:10px;">
+          <div class="block-title" style="font-size:12px;color:var(--accent-gold);">상담 시 필수 어필 내용</div>
+          <p style="font-size:13px;">"매매가 6억(선순위 8천), 지분권자(형)의 과거 압류 이력이 있으나 현재 국세/지방세 완납증명서 즉시 발급 가능함."</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-row">
+      <div class="step-num gemini-num">3</div>
+      <div class="step-body">
+        <h4>P2P 금융(온투업) 단기 브릿지론 동시 진행</h4>
+        <p>어니스트펀드, 투게더펀딩 등 제도권 온투업체는 신용점수보다 <b style="color:#fff">부동산의 담보 가치(LTV)를 최우선</b>으로 평가합니다. 집이 팔릴 때까지만 사용하는 단기 브릿지론 목적으로 가장 빠르고 확실한 승인을 기대할 수 있습니다.</p>
+        <span class="tag tag-green">플랜 B로 동시 진행</span>
+      </div>
+    </div>
+
+    <div class="block danger-bar" style="margin-top:8px;">
+      <div class="block-title" style="color:var(--danger);">🚨 명의 이전(증여/매매) 진행 불가 사유</div>
+      <p>소유권 이전 등기 완료 후 재심사까지 2주 기한 내 처리가 물리적으로 불가합니다. 또한 형제간 증여(공제액 1천만 원) 시 과도한 증여세가 발생하며, 형식적 매매도 자금출처 증빙 없이는 증여로 간주되어 세금 폭탄을 맞을 수 있습니다.</p>
+    </div>
+
+    <div class="disclaimer">※ 이 내용은 Google Gemini가 동일한 상황에 대해 제안한 전략입니다.</div>
+  </div>
+
+  <!-- ========== CHATGPT ========== -->
+  <div class="panel gpt-panel" id="panel-gpt">
+    <div class="panel-header">
+      <div class="ai-logo logo-gpt">⬡</div>
+      <div class="ai-info">
+        <h2>ChatGPT의 전략</h2>
+        <p>구조 문제 진단 + 공유지분 분리 담보 + 급매 우선</p>
+      </div>
+    </div>
+
+    <div class="block" style="border-left:3px solid var(--gpt);">
+      <div class="block-title">🎯 ChatGPT의 핵심 진단</div>
+      <p>현재 구조는 <b style="color:#fff">담보 부족이 아니라 공동명의 부동산에서 공동소유자 심사 리스크</b>가 핵심 병목입니다. 따라서 일반적인 "우량 차주 + 공동담보" 접근보다, <b style="color:#fff">매매대금 선확보</b> 또는 <b style="color:#fff">본인 지분만 분리한 담보 구조</b>가 더 현실적입니다.</p>
+    </div>
+
+    <div class="section-label">우선순위별 실행안</div>
+
+    <div class="prio-grid">
+      <div class="prio-card">
+        <div class="prio-num">1안</div>
+        <div class="prio-content">
+          <span class="tag tag-green">가장 현실적</span>
+          <h4>급매 계약 + 계약금 또는 조기중도금 특약</h4>
+          <p>승인 리스크가 가장 적습니다. 매매를 전제로 자금을 당겨오는 구조이며, 계약금 10%만 받아도 상당한 현금 확보가 가능합니다. 필요하면 가격을 더 낮춰서라도 빠른 계약 체결을 우선합니다.</p>
+        </div>
+      </div>
+      <div class="prio-card">
+        <div class="prio-num">2안</div>
+        <div class="prio-content">
+          <span class="tag tag-gold">대안 핵심</span>
+          <h4>본인 50% 지분만 따로 담보로 잡는 구조</h4>
+          <p>공동명의 전체담보가 아니라, 신용취약 공동소유자의 지분을 분리해 담보로 접근하는 방식입니다. 법리상 가능성이 있으나 단독주택·재개발구역이라 실제 취급처는 제한적일 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="prio-card">
+        <div class="prio-num">3안</div>
+        <div class="prio-content">
+          <span class="tag tag-gold">제한적 재도전</span>
+          <h4>비은행권 수동심사형 후순위 담보대출</h4>
+          <p>이미 상호금융에서 거절됐다면 같은 구조 반복 조회는 효율이 낮습니다. "공유지분 담보" 또는 "매각예정 브릿지" 성격으로 수동심사 가능한 곳만 선별 접근해야 합니다.</p>
+        </div>
+      </div>
+      <div class="prio-card">
+        <div class="prio-num">4안</div>
+        <div class="prio-content">
+          <span class="tag tag-red">사실상 제외</span>
+          <h4>명의 이전 (증여·형제간 매매)</h4>
+          <p>세금, 시간, 절차 부담이 큽니다. 이번 건은 급전이 목적이므로 2주 내 실행안으로는 비효율적입니다. 명의 정리는 추후 장기 대책으로 따로 검토하는 편이 낫습니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">2주 실행 타임라인</div>
+    <div class="tl-row">
+      <div class="tl-time">오늘</div>
+      <div class="tl-body">
+        <ul>
+          <li><b style="color:#fff">매물 가격 재조정</b> 후 즉시 계약 가능성 높이기</li>
+          <li><b style="color:#fff">중개사에게 조기중도금 가능 매수자 우선</b>으로 조건 전달</li>
+          <li>등기부등본·토지대장·건축물대장·재개발 관련 서류 즉시 묶기</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">1~3일</div>
+      <div class="tl-body">
+        <ul>
+          <li>공유지분 담보 취급 비은행권·수동심사 채널만 선별 접수</li>
+          <li>상담 표현: <b style="color:#fff">"본인 50% 공유지분 담보, 후순위 1억, 매각 예정"</b></li>
+          <li>압류 해제·완납 증빙 + 신용보고서 상세본 함께 제출</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">4~7일</div>
+      <div class="tl-body">
+        <ul>
+          <li>취급 가능 여부가 갈리면 되는 곳만 깊게 진행, 반복 조회 최소화</li>
+          <li>매수자 협의 되면 <b style="color:#fff">계약금 + 조기중도금 특약</b>으로 금융 없이 해결 최우선</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">7~14일</div>
+      <div class="tl-body">
+        <ul>
+          <li>승인 건 없다면 가격 추가 조정 또는 즉시 계약형 매수자 중심으로 전략 좁히기</li>
+          <li>명의 이전·증여는 <b style="color:#fff">이번 건 해결용이 아닌 사후 구조정리용</b>으로 분리</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-label">금융기관 상담 시 이렇게 말하세요</div>
+    <div class="quote-block">
+      "부산 재개발구역 내 단독주택이고 공동명의 50:50입니다. 기존 선순위 담보 8천만 원이 있고, 공동명의 전체담보가 아니라 <b>제 50% 공유지분만 담보</b>로 후순위 1억 정도 가능 여부를 확인하고 싶습니다. 물건은 현재 매각 진행 중이고 단기 브릿지 성격입니다. 필요한 서류는 바로 제출 가능합니다."
+    </div>
+
+    <div class="section-label">준비 서류 체크리스트</div>
+    <div class="pills">
+      <div class="pill">📄 등기부등본</div>
+      <div class="pill">💰 기존 대출 잔액증명</div>
+      <div class="pill">🏘 토지대장</div>
+      <div class="pill">🏗 건축물대장</div>
+      <div class="pill">🔨 재개발구역 관련 자료</div>
+      <div class="pill">🏷 매물 내역</div>
+      <div class="pill">📊 NICE/KCB 상세보고서</div>
+      <div class="pill">✅ 압류 해제·완납 증빙</div>
+      <div class="pill">💼 소득자료·재직증빙</div>
+    </div>
+
+    <div class="block danger-bar" style="margin-top:20px;">
+      <div class="block-title" style="color:var(--danger);">🚨 꼭 주의할 점</div>
+      <ul>
+        <li>선입금 수수료, 착수금, 작업비, 중개수수료 선납 요구는 매우 위험합니다.</li>
+        <li>반복적인 대출 조회는 시간만 쓰고 신용에도 불리합니다. 취급 가능성 있는 구조에만 선별 접근하세요.</li>
+        <li>이번 건의 핵심은 "좋은 신용 차주 세우기"보다 <b style="color:#fff">공유지분 분리 담보 또는 매매대금 선확보</b>입니다.</li>
+      </ul>
+    </div>
+
+    <div class="disclaimer">※ 이 내용은 OpenAI ChatGPT가 동일한 상황에 대해 제안한 전략입니다.</div>
+  </div>
+
+  <!-- ========== CLAUDE ========== -->
+  <div class="panel claude-panel" id="panel-claude">
+    <div class="panel-header">
+      <div class="ai-logo logo-claude">◈</div>
+      <div class="ai-info">
+        <h2>Claude의 전략</h2>
+        <p>압류 말소 확인 후 저축은행 재도전 + 세입자 연장 협의 병행</p>
+      </div>
+    </div>
+
+    <div class="block" style="border-left:3px solid var(--claude);">
+      <div class="block-title">🎯 Claude의 핵심 진단</div>
+      <p>압류·가압류가 모두 말소된 지금, 상황이 이전보다 크게 유리해졌습니다. 증여는 <b style="color:#fff">세금만 4,000~6,000만 원</b>으로 1억 빌리려고 5,000만 원 세금 내는 구조라 현 상황에서는 최후의 수단입니다. <b style="color:#fff">저축은행 재도전과 세입자 기한 연장 협의를 동시에</b> 진행하는 것이 가장 현실적입니다.</p>
+    </div>
+
+    <div class="section-label">증여가 왜 안 되는가</div>
+    <div class="block danger-bar">
+      <div class="block-title" style="color:var(--danger);">세금 구조 분석</div>
+      <ul>
+        <li>형제간 증여 공제 한도: <b style="color:#fff">1,000만 원</b></li>
+        <li>과세표준 약 2억 9,000만 원 × 20% - 누진공제 = <b style="color:#fff">증여세 약 4,700만 원</b></li>
+        <li>취득세(3.5%) 추가 = <b style="color:#fff">약 1,000만 원</b></li>
+        <li>합산 <b style="color:#fff">5,000~6,000만 원</b> — 1억 빌리려고 이 금액을 낼 수는 없습니다</li>
+      </ul>
+    </div>
+
+    <div class="section-label">현실적인 실행 경로</div>
+
+    <div class="prio-grid">
+      <div class="prio-card">
+        <div class="prio-num" style="background:var(--claude-soft);border-color:var(--claude-border);color:var(--claude);">①</div>
+        <div class="prio-content">
+          <span class="tag tag-green">오늘 바로 실행</span>
+          <h4>저축은행 2~3곳 동시 접수</h4>
+          <p>새마을금고가 안 됐다고 저축은행도 안 되는 게 아닙니다. 기관마다 담보제공자 신용 기준이 다릅니다. 압류·가압류가 말소된 지금이 이전보다 훨씬 유리한 상태입니다.</p>
+          <div class="pills" style="margin-top:10px;">
+            <div class="pill">OK저축은행</div>
+            <div class="pill">SBI저축은행</div>
+            <div class="pill">한국투자저축은행</div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-top:8px;">"차주 본인 단독, 담보제공자 신용 9등급, 압류 전혀 없음" 조건으로 가능 여부 직접 문의</p>
+        </div>
+      </div>
+
+      <div class="prio-card">
+        <div class="prio-num" style="background:var(--claude-soft);border-color:var(--claude-border);color:var(--claude);">②</div>
+        <div class="prio-content">
+          <span class="tag tag-gold">병행 필수</span>
+          <h4>세입자 기한 연장 협의 — 가장 중요한 안전장치</h4>
+          <p>대출 심사 기간을 확보하기 위한 핵심 수단입니다. 세입자 입장에서도 무조건 손해는 아닙니다. <b style="color:#fff">월세 또는 이자 일부 지급</b>을 제안하면 2~4주 연장 협의 가능성이 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="prio-card">
+        <div class="prio-num" style="background:var(--claude-soft);border-color:var(--claude-border);color:var(--claude);">③</div>
+        <div class="prio-content">
+          <span class="tag tag-gold">저축은행 안 될 시</span>
+          <h4>P2P 담보대출 — 단기 브릿지 용도</h4>
+          <p>금리 연 10~15%로 높지만, 6억 매물이 팔리면 즉시 상환하는 구조로 접근하면 단기 버티기로는 합리적입니다. 어니스트펀드, 투게더펀딩 등 제도권 업체를 우선합니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">지금 당장 오늘 해야 할 것</div>
+    <div class="block accent-bar">
+      <div class="step-row" style="margin-bottom:12px;">
+        <div class="step-num claude-num" style="background:var(--claude);">1</div>
+        <div class="step-body">
+          <h4>OK저축은행·SBI저축은행 담보대출 팀 전화</h4>
+          <p>"공동명의 단독주택, 차주 본인, 담보제공자 신용 9등급, 압류 말소 완료" 조건 문의</p>
+        </div>
+      </div>
+      <div class="step-row" style="margin-bottom:0;">
+        <div class="step-num claude-num" style="background:var(--claude);">2</div>
+        <div class="step-body">
+          <h4>세입자에게 연락 — 기한 연장 협의</h4>
+          <p>2~4주 연장 대가로 월이자 일부 지급 제안. 대출 심사 시간을 확보하는 가장 중요한 조치</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="block" style="margin-top:16px;">
+      <div class="block-title">📌 추가 검토 — 재개발 전문 대부법인</div>
+      <p>저축은행도 막힌다면 부산 지역 재개발 전문 금융 중개인·법무사를 통해 접근하는 방법도 있습니다. 재개발구역 물건을 일반 은행이 기피하는 반면, 전문 대부법인은 개발 프리미엄을 반영해 담보 위주로 심사합니다. 기존 8천 + 신규 1억 = 1.8억, LTV 약 30%로 담보 여력은 충분합니다.</p>
+    </div>
+
+    <div class="disclaimer">※ 이 내용은 Anthropic Claude가 대화를 통해 제안한 전략입니다. 전문 금융·법무사 상담을 병행하시길 권장합니다.</div>
+  </div>
+
+</div><!-- /panels -->
+
+<script>
+function switchTab(ai, btn) {
+  // hide all panels
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
+  // deactivate all buttons
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.className = 'tab-btn';
+  });
+  // show selected
+  document.getElementById('panel-' + ai).classList.add('show');
+  btn.classList.add('active-' + ai);
+}
+</script>
+</body>
+</html>
